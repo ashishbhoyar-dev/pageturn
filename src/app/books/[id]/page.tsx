@@ -16,6 +16,7 @@ import {
 } from "@/features/catalog/server";
 import { ReviewList } from "@/features/reviews";
 import { getReviewsForBook } from "@/features/reviews/server";
+import { WishlistButton } from "@/features/wishlist";
 import { siteConfig } from "@/config/site";
 
 const REVIEWS_ID = "reviews-heading";
@@ -78,7 +79,12 @@ export default async function BookPage({ params }: PageProps<"/books/[id]">) {
         book={book}
         reviewCount={reviews.length}
         reviewsId={REVIEWS_ID}
-        actions={<AddToCartForm book={book} />}
+        actions={
+          <div className="flex flex-col items-start gap-3">
+            <AddToCartForm book={book} />
+            <WishlistButton book={book} showLabel />
+          </div>
+        }
       />
       <div className="mt-section flex flex-col gap-section">
         <ReviewList

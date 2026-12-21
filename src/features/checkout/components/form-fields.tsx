@@ -80,7 +80,7 @@ function describedBy(id: string, hint?: string, error?: string) {
 }
 
 interface TextFieldProps<T extends FieldValues> extends BaseProps<T> {
-  type?: "text" | "email" | "tel";
+  type?: "text" | "email" | "tel" | "password";
   autoComplete?: string;
   inputMode?: "text" | "numeric" | "tel" | "email";
   maxLength?: number;

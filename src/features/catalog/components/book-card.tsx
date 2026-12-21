@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/features/cart";
+import { WishlistButton } from "@/features/wishlist";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { bookPath } from "../lib/book-path";
@@ -56,6 +57,12 @@ export function BookCard({
           preload={priority}
           className="object-cover"
         />
+        <div className="absolute top-1.5 right-1.5 z-10">
+          <WishlistButton
+            book={book}
+            className="bg-background/80 backdrop-blur hover:bg-background"
+          />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-3">
