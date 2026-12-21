@@ -1,28 +1,66 @@
 # PageTurn
 
-An eCommerce bookstore built with Next.js (App Router), TypeScript (strict), Tailwind CSS v4 and shadcn/ui.
+[![CI](https://github.com/ashishbhoyar-dev/pageturn/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishbhoyar-dev/pageturn/actions/workflows/ci.yml)
+
+## Overview
+
+PageTurn is a demo online bookstore: browse and search 40 books, filter and sort them, read a book's details, keep a wishlist, fill a cart, and check out. It is a front-end showcase, not a shop that takes money:
+
+- **Payment, sign in and sign up are mocks.** No card is charged and no password is checked or stored.
+- **There is no database.** The catalog is static data served by route handlers. The cart, wishlist, orders and "signed in" user live in the browser's `localStorage`.
+- The checkout API (`POST /api/orders`) is real in one respect: it validates the order and recomputes every price on the server instead of trusting the browser.
+
+What it does demonstrate: a typed, feature-based Next.js codebase, URL-driven filtering, accessible forms, defensive handling of untrusted storage, and an automated quality gate (unit tests, end-to-end tests, axe accessibility checks and Lighthouse).
+
+## Screenshots
+
+|                                                           |                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Home page](docs/screenshots/home.png)                   | ![Catalog filtered by fantasy](docs/screenshots/catalog.png)         |
+| **Home**                                                  | **Catalog** (URL-driven filters)                                     |
+| ![Book detail](docs/screenshots/book-detail.png)          | ![Cart](docs/screenshots/cart.png)                                   |
+| **Book detail**                                           | **Cart**                                                             |
+| ![Checkout, shipping step](docs/screenshots/checkout.png) | ![Home on a phone, dark mode](docs/screenshots/home-mobile-dark.png) |
+| **Checkout** (3 steps)                                    | **Phone, dark mode**                                                 |
+
+Regenerate them with `node scripts/screenshots.mjs` while a production build is running on port 3100 (see [Quality gates](#quality-gates)).
 
 ## Tech Stack
 
-- [Next.js](https://nextjs.org/) (App Router) + React
-- TypeScript with `strict` mode
-- Tailwind CSS v4
-- shadcn/ui
-- Zustand (cart and orders, persisted to `localStorage`), TanStack Query (server data), React Hook Form with Zod (forms and validation)
-- Vitest (unit tests)
-- ESLint + Prettier
-- Husky + lint-staged (pre-commit checks)
+| Area         | Choice                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Framework    | [Next.js](https://nextjs.org/) 16 (App Router, Cache Components) + React 19                     |
+| Language     | TypeScript, `strict`                                                                            |
+| Styling      | Tailwind CSS v4, [Base UI](https://base-ui.com/) primitives via shadcn/ui, `lucide-react` icons |
+| Client state | Zustand with `persist` (cart, wishlist, orders, user), TanStack Query (server data)             |
+| Forms        | React Hook Form + Zod (the same schemas run again on the server)                                |
+| Unit tests   | Vitest                                                                                          |
+| E2E and a11y | Playwright, `@axe-core/playwright` (WCAG 2.2 AA), Lighthouse                                    |
+| Code quality | ESLint, Prettier (with the Tailwind plugin), Husky + lint-staged, GitHub Actions                |
 
 ## Getting Started
 
-Prerequisites: Node.js 20.9+ and npm.
+Prerequisites: Node.js 20.9+ (what Next.js 16 requires; CI uses 24) and npm.
 
 ```bash
+git clone https://github.com/ashishbhoyar-dev/pageturn.git
+cd pageturn
 npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. No environment variables are needed locally.
+
+To try the whole flow: search for "Quiet Orchard", add it to the cart, check out with the demo card `4242 4242 4242 4242` (any future expiry, any 3-digit code), then look at **Order history**.
+
+Run the end-to-end tests (first time only, install the browser):
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+They build the app and serve it on `127.0.0.1:3100`.
 
 ## Scripts
 
@@ -167,10 +205,96 @@ State lives in a [Zustand](https://zustand.docs.pmnd.rs/) store with the `persis
 - **Privacy:** the card number and CVC are never stored, put in the URL or logged; an order keeps only the card brand, last four digits and cardholder name. Orders are kept in `localStorage` (`pageturn.orders.v1`, validated on load) because there is no database yet, so they exist only in the browser that placed them.
 - **Accessibility:** a stepper with `aria-current="step"`, focus moves to the step heading on change, a focused error summary links to each invalid field, every field has a label, `aria-invalid`, `aria-describedby` and an `autocomplete` token, and everything works from the keyboard. On small screens the summary is a collapsible panel; from `lg` it is a sticky sidebar.
 
-## Code Quality
+## Wishlist, Account and Order History
 
-- Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).
-- Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run format:check` before opening a PR.
+All three are browser-only mocks that follow the cart's pattern: a Zustand store under a versioned `localStorage` key, read in an effect after mount (so the first client render matches the server HTML), validated on load, and synced across tabs.
+
+| Feature       | Route                  | Storage key            | What is kept                                               |
+| ------------- | ---------------------- | ---------------------- | ---------------------------------------------------------- |
+| Wishlist      | `/wishlist`            | `pageturn.wishlist.v1` | Book ids; prices and stock are looked up live              |
+| Account       | `/sign-in`, `/sign-up` | `pageturn.user.v1`     | Name and email only. **No password is checked or stored.** |
+| Order history | `/orders`              | `pageturn.orders.v1`   | Placed orders (card brand, last four digits, no CVC)       |
+
+Because nothing is on a server, a wishlist, account or order exists only in the browser that created it. `auth-schema.ts` documents what a real integration needs: server-side authentication (OpenID Connect or SAML) and a secure, httpOnly session cookie. The cart, checkout, wishlist, order history and sign in / sign up pages are `noindex`.
+
+Errors never show raw messages: `src/app/error.tsx`, `global-error.tsx` and `not-found.tsx` show a generic message and a retry. Next.js 16 passes `retry` (not `reset`) to error components.
+
+## Quality Gates
+
+| Check               | Command                                                     | What it covers                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lint, format, types | `npm run lint`, `npm run format:check`, `npm run typecheck` | ESLint, Prettier, `tsc --noEmit`                                                                                                                 |
+| Unit tests          | `npm test`                                                  | Cart rules, stores, schemas, helpers (Vitest, `src/**/*.test.ts`)                                                                                |
+| End-to-end          | `npm run test:e2e`                                          | Search, add to cart and checkout; axe at WCAG 2.2 AA on every page and main flow, in light, dark and phone views; keyboard focus; reduced motion |
+| Lighthouse          | `node scripts/lighthouse.mjs`                               | Performance, accessibility, best practices and SEO, mobile and desktop, against a production build                                               |
+
+To run Lighthouse or capture screenshots, build and serve the app on localhost first:
+
+```bash
+npm run build
+npx next start -H 127.0.0.1 -p 3100   # in a second terminal
+node scripts/lighthouse.mjs           # exits non-zero if any score is below 90
+```
+
+**Where it stands:** every audited page scored 90+ in all four categories at the last run, on mobile and desktop, from a local production build. Mobile performance moves by a few points between runs, so treat it as "usually 90+", not a guarantee. The cart, checkout and sign-in pages are deliberately `noindex`, which Lighthouse's "is crawlable" check always fails, so they are scored without SEO. Automated checks find only part of the accessibility problems: no screen reader testing has been done, and the end-to-end tests run in Chromium only. These scores were measured locally; CI does not run Lighthouse.
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main` or `master`, with read-only repository permissions:
+
+1. **`verify`:** `npm ci`, `npm audit --audit-level=high`, lint, format check, typecheck, unit tests, then `npm run build`.
+2. **`e2e`:** installs Chromium and runs the Playwright suite (it builds the app and serves it on `127.0.0.1`), then uploads the HTML report as an artifact.
+
+Husky and lint-staged run ESLint and Prettier on staged files before each commit, so most problems never reach CI.
+
+## Architecture Decisions
+
+- **Feature modules with a public API.** Each folder in `src/features` exposes only its `index.ts`. Code that must stay on the server (for example the catalog's data) is exported from a separate `server.ts`, so it can't be pulled into a client bundle by accident. `app/` files stay thin.
+- **The URL is the catalog's state.** Filters, sort and page live in the query string, so views can be shared, bookmarked and navigated with back and forward. See [Catalog](#catalog).
+- **Store ids, not facts.** The cart and wishlist keep book ids and quantities. Prices, titles and stock are joined from live data on every view, so a stale entry can't show a stale price. Money is integer cents throughout.
+- **Never trust the browser.** `localStorage` is validated on load and bad entries are dropped. `POST /api/orders` re-validates the payload with the same Zod schema and recomputes totals, shipping and promo itself. Error responses are generic.
+- **Mocks are explicit and bounded.** Payment, auth, reviews and the catalog backend are replaceable behind small functions, and each mock says in code what a real version needs. The README lists them rather than hiding them.
+- **Hydration-safe client state.** Persisted stores are read after mount, never during render, which avoids hydration mismatches. The cost is a brief loading state, so those placeholders are sized like the content that replaces them (this fixed a layout shift on the cart and checkout pages).
+- **Accessibility is tested, not assumed.** axe runs against real pages and flows, and a Tab-walk test checks that focus is visible and not hidden behind the sticky header. Controls have accessible names that contain their visible text.
+- **No database, on purpose.** It keeps the demo free to run and easy to deploy. The price is that data is per browser; see [Roadmap](#roadmap).
+
+## Deployment (Vercel)
+
+The app needs no database or secrets, so it deploys to [Vercel](https://vercel.com/) without custom configuration (Vercel detects Next.js and uses `npm run build`).
+
+1. Push the repository to GitHub, GitLab or Bitbucket.
+2. In Vercel choose **Add New... > Project**, import the repository and keep the detected **Next.js** framework preset.
+3. Under **Environment Variables** add `NEXT_PUBLIC_SITE_URL` with your public origin, for example `https://pageturn.example.com` (no trailing slash). It is read at **build time** and sets canonical URLs, Open Graph tags, structured data and `/sitemap.xml`. If it is missing, those point at `http://localhost:3000`. Changing it later needs a new deployment.
+4. Check the Node.js version in the project settings is 20.9 or newer (Next.js 16's minimum), then click **Deploy**.
+
+Or from the command line:
+
+```bash
+npx vercel          # preview deployment (the first run links the project)
+npx vercel --prod   # production deployment
+```
+
+After the first deployment:
+
+- Pushes to the production branch deploy to production; every pull request gets its own preview URL.
+- Preview deployments get a different origin, so their canonical URLs point at the value of `NEXT_PUBLIC_SITE_URL`. That is fine for testing, but don't index previews. Vercel adds noindex headers to previews by default.
+- Vercel builds on its own, separately from GitHub Actions. To block merges on failing checks, require the **CI** workflow in the repository's branch protection rules.
+- Cover images come from `picsum.photos` and are optimised by `next/image`, restricted by `images.remotePatterns` in `next.config.ts`. Replace that host when real artwork exists.
+- Vercel serves over HTTPS. Because orders, carts and "accounts" live in each visitor's browser, a public deployment holds no customer data, and it must **not** be used with real payment details: the checkout is a mock.
+
+Any host that runs Node.js 20.9+ can use `npm run build` and `npm run start` instead; see the [Next.js deployment guide](https://nextjs.org/docs/app/getting-started/deploying).
+
+## How Agentic Tooling Was Used
+
+This project was built with an AI coding agent, [IBM Bob](https://www.ibm.com/products/bob), working in the repository from written requests ("add a wishlist, a mock sign in / sign up UI, an order history page...") and committing in small, named steps. In practice:
+
+- **Implementation.** The agent read the existing code, then wrote features, unit tests and Playwright tests in the project's own conventions (feature modules, Prettier, ESLint, Vitest).
+- **Project guidance in the repo.** [`AGENTS.md`](AGENTS.md) warns the agent that this Next.js version differs from what it knows and points it at the docs bundled in `node_modules/next/dist/docs/`. That mattered: for example, error components receive `retry`, not `reset`. Project-level security rules (maintained and audited dependencies, localhost-only servers, no hard-coded secrets, no raw errors shown to users) were also supplied to the agent and are visible in the code and CI.
+- **A verify-then-fix loop.** After changes the agent ran lint, typecheck, unit tests, a production build and the end-to-end suite, and fixed what failed before committing. The accessibility pass is the clearest example: axe first failed 17 of 39 checks, and the fixes (contrast, accessible names, focus not hidden by the sticky header, reduced motion) were driven by those results. Lighthouse findings drove the loading-state changes.
+- **Measure, then keep or revert.** Not every idea helped. Marking catalog covers as high priority made mobile performance worse, so it was reverted.
+- **Commit hygiene.** Husky hooks and the CI workflow check the agent's work the same way they would a person's.
+
+Limits worth knowing: an agent can be confidently wrong, so generated code still needs human review, and automated accessibility tools catch only part of what a person using assistive technology would hit. The tests and gates above reduce that risk; they don't remove it.
 
 ## Roadmap
 
@@ -179,8 +303,11 @@ State lives in a [Zustand](https://zustand.docs.pmnd.rs/) store with the `persis
 - [x] Search and filters
 - [x] Cart: drawer, cart page, promo code and shipping estimate
 - [x] Checkout flow (payment is a mock; real payments are still to do)
-- [ ] Authentication
-- [ ] Orders
+- [x] Wishlist, sign in and sign up UI (mock), order history, error pages
+- [x] End-to-end, accessibility and Lighthouse checks; CI
+- [ ] Real authentication (server-side sessions)
+- [ ] A database, so orders and wishlists follow the shopper across devices
+- [ ] A payment provider using hosted fields
 - [ ] Reviews: submitting reviews (display uses mock data)
 
 ## License
