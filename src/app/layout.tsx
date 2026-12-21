@@ -4,8 +4,10 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
+import { AuthSync } from "@/features/auth";
 import { CartSync } from "@/features/cart";
 import { OrdersSync } from "@/features/orders";
+import { WishlistSync } from "@/features/wishlist";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -55,6 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <QueryProvider>
           <CartSync />
           <OrdersSync />
+          <WishlistSync />
+          <AuthSync />
           <Header />
           <main id="main-content" className="flex flex-1 flex-col">
             {children}
