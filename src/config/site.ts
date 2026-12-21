@@ -1,6 +1,8 @@
 export const siteConfig = {
   name: "PageTurn",
   description: "PageTurn — an online bookstore for readers.",
+  /** Public origin for canonical URLs and structured data. Set NEXT_PUBLIC_SITE_URL in production. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   /** Where the header search form submits (`?q=`). */
   searchPath: "/catalog",
 } as const;

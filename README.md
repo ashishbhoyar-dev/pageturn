@@ -126,7 +126,17 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 - Search is debounced by 300ms (Enter commits immediately) and replaces the history entry, so typing doesn't fill the back stack. Price inputs debounce at 400ms and show an inline error; invalid input never reaches the URL. Checkbox, radio and sort changes push history. Any change except paging resets to page 1.
 - Below `lg` the filters open in a bottom sheet with an active-filter count and a "Show N books" button; from `lg` up they sit in a sticky sidebar.
 - States: skeleton while loading, an error with retry, and an empty state with "Clear search and filters". The result count is a polite live region.
-- Book detail pages are not built yet.
+
+## Book Detail Page
+
+[`/books/[id]`](src/app/books/[id]/page.tsx) shows the cover, title, author, rating, price and stock, a quantity selector with add to cart, the description and details (including ISBN-13), reader reviews and four related books. Every book card links here.
+
+- All 40 books are prerendered with `generateStaticParams`; unknown ids call `notFound()` and render [`not-found.tsx`](src/app/not-found.tsx) with `noindex`.
+- **SEO:** `generateMetadata` sets the title, description, canonical URL, Open Graph (`og:type=book`, ISBN, author, cover) and Twitter card. `metadataBase` comes from `siteConfig.url`; set `NEXT_PUBLIC_SITE_URL` to the real origin in production (it defaults to `http://localhost:3000`). `/sitemap.xml` lists the home page, catalog and every book.
+- **Structured data:** a schema.org `Book` JSON-LD block (author, ISBN, format, `Offer` with price and availability, `AggregateRating` and `Review`s) built by `buildBookJsonLd`. `serializeJsonLd` escapes `<` so book text can never close the script tag.
+- **Quantity:** typed values are clamped to 1 to min(10, stock). `addToCart(book, quantity)` caps the cart line the same way and reports `"limit"` when nothing more can be added.
+- **Related books:** same genre first, best rated first, topped up with the best rated overall (`getRelatedBooks`).
+- **Reviews:** there is no review backend yet, so `features/reviews` generates five deterministic mock reviews per book (seeded from the id, ratings that average to the book's rating). Replace `getReviewsForBook` when a real source exists.
 
 ## Code Quality
 
@@ -136,13 +146,13 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 ## Roadmap
 
 - [x] Home page
-- [x] Catalog: book list (detail pages still to do)
+- [x] Catalog: book list and detail pages
 - [x] Search and filters
 - [ ] Cart page (the header badge and add-to-cart already work)
 - [ ] Checkout and payments
 - [ ] Authentication
 - [ ] Orders
-- [ ] Reviews
+- [ ] Reviews: submitting reviews (display uses mock data)
 
 ## License
 

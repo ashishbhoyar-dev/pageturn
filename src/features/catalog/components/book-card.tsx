@@ -3,12 +3,13 @@ import Link from "next/link";
 import { AddToCartButton } from "@/features/cart";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { bookPath } from "../lib/book-path";
 import type { Book } from "../types/book";
 import { StarRating } from "./star-rating";
 
 interface BookCardProps {
   book: Book;
-  /** When set, the whole card links here (title is the accessible link). */
+  /** The whole card links here (the title is the accessible link). Defaults to the book's detail page. */
   href?: string;
   /** Pass `true` for covers that render above the fold. */
   priority?: boolean;
@@ -19,7 +20,7 @@ interface BookCardProps {
 
 export function BookCard({
   book,
-  href,
+  href = bookPath(book.id),
   priority,
   sizes = "(min-width: 768px) 25vw, 50vw",
   className,

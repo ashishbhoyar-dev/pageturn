@@ -20,6 +20,23 @@ export function getBookById(id: string): Book | undefined {
   return books.find((book) => book.id === id);
 }
 
+export function getAllBookIds(): string[] {
+  return books.map((book) => book.id);
+}
+
+/**
+ * Other books in the same genre, best rated first. Falls back to the best
+ * rated books overall when a genre has fewer than `limit` other titles.
+ */
+export function getRelatedBooks(book: Book, limit = 4): Book[] {
+  const byRating = (a: Book, b: Book) =>
+    b.rating - a.rating || a.title.localeCompare(b.title);
+  const others = books.filter((other) => other.id !== book.id);
+  const sameGenre = others.filter((other) => other.genre === book.genre);
+  const rest = others.filter((other) => other.genre !== book.genre);
+  return [...sameGenre.sort(byRating), ...rest.sort(byRating)].slice(0, limit);
+}
+
 export function queryBooks(query: BookListQuery): BookListResponse {
   const needle = query.q?.toLowerCase();
   const curated = query.collection

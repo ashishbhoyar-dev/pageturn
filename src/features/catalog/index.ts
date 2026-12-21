@@ -17,3 +17,7 @@ export { CatalogViewFallback } from "./components/catalog-view-fallback";
 export { BookCard } from "./components/book-card";
 export { BookCardSkeleton } from "./components/book-card-skeleton";
 export { StarRating } from "./components/star-rating";
+export { BookBreadcrumb, BookDetail } from "./components/book-detail";
+export { RelatedBooks } from "./components/related-books";
+export { bookPath } from "./lib/book-path";
+export { buildBookJsonLd, serializeJsonLd } from "./lib/book-json-ld";

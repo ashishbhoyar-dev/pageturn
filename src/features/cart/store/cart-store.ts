@@ -89,27 +89,28 @@ export function getServerCount() {
 }
 
 /**
- * Adds one unit of a book. A line is capped at `MAX_LINE_QUANTITY` and at the
- * book's stock.
+ * Adds `quantity` units of a book (default 1). A line is capped at
+ * `MAX_LINE_QUANTITY` and at the book's stock; the result is "limit" when
+ * nothing could be added.
  */
-export function addToCart(book: {
-  id: string;
-  stock: number;
-}): AddToCartResult {
+export function addToCart(
+  book: { id: string; stock: number },
+  quantity = 1,
+): AddToCartResult {
   load();
   if (book.stock <= 0) return "out-of-stock";
 
   const cap = Math.min(MAX_LINE_QUANTITY, book.stock);
   const existing = items.find((item) => item.bookId === book.id);
-  if (existing && existing.quantity >= cap) return "limit";
+  const current = existing?.quantity ?? 0;
+  const next = Math.min(cap, current + Math.max(1, Math.floor(quantity)));
+  if (next <= current) return "limit";
 
   items = existing
     ? items.map((item) =>
-        item.bookId === book.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
+        item.bookId === book.id ? { ...item, quantity: next } : item,
       )
-    : [...items, { bookId: book.id, quantity: 1 }];
+    : [...items, { bookId: book.id, quantity: next }];
 
   persist();
   emit();
