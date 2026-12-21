@@ -74,6 +74,29 @@ features/<name>/
 - Features should not import from each other's internals; shared code goes in `components/`, `hooks/`, `lib/` or `types/`.
 - Files in `app/` stay thin and compose feature components.
 
+## Design Tokens and Theming
+
+All tokens live in [`src/app/globals.css`](src/app/globals.css) and are exposed as Tailwind utilities.
+
+| Group      | Tokens                                                                                                                  | Example utilities                       |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Color      | `brand-50…950` scale (burgundy); semantic `background`, `foreground`, `primary`, `muted`, `accent`                      | `bg-primary`, `text-muted-foreground`   |
+| Typography | `font-sans` (Geist), `font-serif` / `font-heading` (Source Serif 4), `font-mono`; fluid `text-display`, `text-headline` | `font-heading`, `text-display`          |
+| Spacing    | `gutter` (16 → 24 → 32px at `md` / `xl`), `section` (fluid 40–80px), `header` (4rem), `max-w-page` (80rem)              | `px-gutter`, `py-section`, `max-w-page` |
+
+- Semantic colors are defined for light (`:root`) and dark (`.dark`); use them instead of raw brand shades in components.
+- Dark mode toggles a `dark` class on `<html>`. An inline script in the root layout applies the saved choice (or the system preference) before first paint to avoid a flash.
+
+## Layout
+
+Mobile-first; tested at 360, 768, 1024 and 1440px.
+
+| Viewport | Header                                                                      |
+| -------- | --------------------------------------------------------------------------- |
+| `< md`   | Two rows: menu, logo, actions / full-width search                           |
+| `md`     | One row: menu, logo, search, actions                                        |
+| `lg`+    | Inline genre links replace the hamburger; the menu opens a Sheet below `lg` |
+
 ## Code Quality
 
 - Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).

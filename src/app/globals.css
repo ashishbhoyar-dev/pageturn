@@ -4,12 +4,59 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * ---------------------------------------------------------------------------
+ * Design tokens
+ * ---------------------------------------------------------------------------
+ * Primitive tokens (brand scale, type scale, spacing, layout) live in the
+ * `@theme static` block below. Semantic tokens (background, primary, ...) are
+ * defined per theme in `:root` / `.dark` and mapped to utilities in
+ * `@theme inline`.
+ */
+@theme static {
+  /* Colors: brand scale ("ink" burgundy). */
+  --color-brand-50: oklch(0.972 0.012 20);
+  --color-brand-100: oklch(0.945 0.03 20);
+  --color-brand-200: oklch(0.89 0.06 20);
+  --color-brand-300: oklch(0.8 0.1 20);
+  --color-brand-400: oklch(0.69 0.15 20);
+  --color-brand-500: oklch(0.58 0.18 20);
+  --color-brand-600: oklch(0.5 0.17 20);
+  --color-brand-700: oklch(0.43 0.14 20);
+  --color-brand-800: oklch(0.36 0.11 20);
+  --color-brand-900: oklch(0.29 0.08 20);
+  --color-brand-950: oklch(0.2 0.05 20);
+
+  /* Typography: families. next/font sets the --font-* variables on <html>. */
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-serif:
+    var(--font-source-serif), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-serif);
+
+  /* Typography: fluid display sizes (on top of Tailwind's default scale). */
+  --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+  --text-headline: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-headline--line-height: 1.2;
+  --text-headline--letter-spacing: -0.01em;
+
+  /* Spacing: semantic layout spacing (the base `--spacing` scale is 0.25rem). */
+  --spacing-gutter: var(--gutter);
+  --spacing-section: clamp(2.5rem, 2rem + 2.5vw, 5rem);
+  --spacing-header: 4rem;
+
+  /* Layout */
+  --container-page: 80rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,24 +96,29 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  color-scheme: light;
+
+  /* Responsive page gutter (mobile-first): 16px -> 24px -> 32px. */
+  --gutter: 1rem;
+
+  --background: oklch(0.985 0.006 85);
+  --foreground: oklch(0.21 0.02 30);
+  --card: oklch(1 0.003 85);
+  --card-foreground: oklch(0.21 0.02 30);
+  --popover: oklch(1 0.003 85);
+  --popover-foreground: oklch(0.21 0.02 30);
+  --primary: var(--color-brand-700);
+  --primary-foreground: oklch(0.985 0.006 85);
+  --secondary: oklch(0.955 0.01 80);
+  --secondary-foreground: oklch(0.25 0.02 30);
+  --muted: oklch(0.955 0.01 80);
+  --muted-foreground: oklch(0.48 0.02 40);
+  --accent: var(--color-brand-100);
+  --accent-foreground: var(--color-brand-900);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.9 0.01 80);
+  --input: oklch(0.88 0.012 80);
+  --ring: var(--color-brand-500);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -83,25 +135,39 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  color-scheme: dark;
+
+  --background: oklch(0.17 0.01 30);
+  --foreground: oklch(0.96 0.005 80);
+  --card: oklch(0.21 0.012 30);
+  --card-foreground: oklch(0.96 0.005 80);
+  --popover: oklch(0.21 0.012 30);
+  --popover-foreground: oklch(0.96 0.005 80);
+  --primary: var(--color-brand-300);
+  --primary-foreground: var(--color-brand-950);
+  --secondary: oklch(0.26 0.012 30);
+  --secondary-foreground: oklch(0.96 0.005 80);
+  --muted: oklch(0.26 0.012 30);
+  --muted-foreground: oklch(0.73 0.015 60);
+  --accent: oklch(0.3 0.04 20);
+  --accent-foreground: var(--color-brand-100);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: var(--color-brand-400);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -126,5 +192,10 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }
