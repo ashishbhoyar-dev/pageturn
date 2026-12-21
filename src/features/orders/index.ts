@@ -1,2 +1,5 @@
 // Public API of the orders feature. Import from '@/features/orders' only.
-export {};
+// (Pure order types and validation for server code: '@/features/orders/schema'.)
+export { OrderDetails } from "./components/order-details";
+export { OrdersSync } from "./components/orders-sync";
+export { useOrdersStore } from "./store/orders-store";

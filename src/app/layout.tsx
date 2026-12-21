@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
 import { CartSync } from "@/features/cart";
+import { OrdersSync } from "@/features/orders";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <QueryProvider>
           <CartSync />
+          <OrdersSync />
           <Header />
           <main id="main-content" className="flex flex-1 flex-col">
             {children}

@@ -3,7 +3,7 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -113,6 +113,23 @@ function DrawerBody({ onNavigate }: { onNavigate: () => void }) {
 
 /** Header cart button. Opens a drawer; on /cart itself it is a plain link. */
 export function CartDrawer() {
+  // `usePathname` is runtime data on routes whose params aren't known at build
+  // time (e.g. order confirmation), so it must sit inside a Suspense boundary.
+  // The fallback is the same link the button degrades to.
+  return (
+    <Suspense
+      fallback={
+        <Link href="/cart" aria-label="Cart" className={triggerClass}>
+          <ShoppingCart aria-hidden="true" />
+        </Link>
+      }
+    >
+      <CartDrawerButton />
+    </Suspense>
+  );
+}
+
+function CartDrawerButton() {
   const count = useCartCount();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

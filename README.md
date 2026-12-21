@@ -8,7 +8,7 @@ An eCommerce bookstore built with Next.js (App Router), TypeScript (strict), Tai
 - TypeScript with `strict` mode
 - Tailwind CSS v4
 - shadcn/ui
-- Zustand (cart state, persisted to `localStorage`) and TanStack Query (server data)
+- Zustand (cart and orders, persisted to `localStorage`), TanStack Query (server data), React Hook Form with Zod (forms and validation)
 - Vitest (unit tests)
 - ESLint + Prettier
 - Husky + lint-staged (pre-commit checks)
@@ -155,7 +155,17 @@ State lives in a [Zustand](https://zustand.docs.pmnd.rs/) store with the `persis
   - **Shipping estimate** (flat rate per region, free over a threshold measured after discounts): United States $4.99, free from $35.00; Canada $9.99, free from $75.00; rest of world $19.99, never free. Carts with only e-books and audiobooks ship free of charge.
   - **Promo codes** (demo, checked on the client only): `WELCOME10` is 10% off, `SAVE5` is $5.00 off orders of $25.00 or more, and `FREESHIP` removes the shipping charge. Taxes are calculated at checkout. A real checkout must recompute totals and re-validate the code on the server.
 - **Tests:** `npm test` runs Vitest. `cart-logic.test.ts` covers quantities, adding and capping, sanitising stored data, promo codes, shipping and totals. `cart-store.test.ts` runs the real store against an in-memory `Storage`: persistence, rehydration, cross-tab changes, the v1 migration, hostile storage and storage that throws.
-- Checkout itself is not built yet; the button is disabled.
+- **Checkout** is a link to `/checkout` (disabled while prices load, fail, or nothing is purchasable).
+
+## Checkout
+
+`/checkout` is a three-step flow (**Shipping, Payment, Review**) built with React Hook Form and Zod, ending at `/checkout/confirmation/[orderId]`.
+
+- **Validation** lives in [`checkout-schema.ts`](src/features/checkout/lib/checkout-schema.ts) and runs twice: in the forms, and again on the server. Postal codes and states are checked per country, card numbers with the Luhn check, expiry as `MM/YY` not in the past, CVC 3 digits (4 for Amex). Card numbers and expiry format as you type.
+- **Server:** `POST /api/orders` validates the whole payload, recomputes every price, the promo and shipping from the catalog (the browser's totals are never trusted), and refuses with `409` if the total the shopper saw no longer matches, an item is unavailable, or the promo is invalid. Errors are generic and never echo submitted values. Order ids come from `crypto.randomUUID`.
+- **Payment is a mock.** No card is charged and there is no payment provider. Use `4242 4242 4242 4242` with any future expiry and any 3-digit code. `4000 0000 0000 0002` is declined and `4000 0000 0000 9995` has insufficient funds. A real integration must use the provider's hosted fields so card data never reaches this app.
+- **Privacy:** the card number and CVC are never stored, put in the URL or logged; an order keeps only the card brand, last four digits and cardholder name. Orders are kept in `localStorage` (`pageturn.orders.v1`, validated on load) because there is no database yet, so they exist only in the browser that placed them.
+- **Accessibility:** a stepper with `aria-current="step"`, focus moves to the step heading on change, a focused error summary links to each invalid field, every field has a label, `aria-invalid`, `aria-describedby` and an `autocomplete` token, and everything works from the keyboard. On small screens the summary is a collapsible panel; from `lg` it is a sticky sidebar.
 
 ## Code Quality
 
@@ -168,7 +178,7 @@ State lives in a [Zustand](https://zustand.docs.pmnd.rs/) store with the `persis
 - [x] Catalog: book list and detail pages
 - [x] Search and filters
 - [x] Cart: drawer, cart page, promo code and shipping estimate
-- [ ] Checkout and payments
+- [x] Checkout flow (payment is a mock; real payments are still to do)
 - [ ] Authentication
 - [ ] Orders
 - [ ] Reviews: submitting reviews (display uses mock data)

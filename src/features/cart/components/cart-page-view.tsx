@@ -147,17 +147,18 @@ export function CartPageView() {
 
       <aside aria-label="Order summary" className="lg:sticky lg:top-28">
         <OrderSummary view={view}>
-          <Button
-            type="button"
-            size="lg"
-            className="h-11 w-full"
-            disabled={!canCheckout}
-          >
-            Checkout
-          </Button>
-          <p className="-mt-2 text-center text-xs text-muted-foreground">
-            Checkout is coming soon.
-          </p>
+          {canCheckout ? (
+            <Link
+              href="/checkout"
+              className={cn(buttonVariants({ size: "lg" }), "h-11 w-full")}
+            >
+              Checkout
+            </Link>
+          ) : (
+            <Button type="button" size="lg" className="h-11 w-full" disabled>
+              Checkout
+            </Button>
+          )}
         </OrderSummary>
       </aside>
 
