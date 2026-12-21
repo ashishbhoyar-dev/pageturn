@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyCart, useCartStore, useCartView } from "@/features/cart";
 import type { CartView } from "@/features/cart";
 import { bookKeys } from "@/features/catalog/client";
@@ -42,17 +41,22 @@ const STEP_TITLES: Record<CheckoutStep, string> = {
   review: "Review your order",
 };
 
+// Sized like EmptyCart so the footer doesn't jump when the cart hydrates. The
+// text is visible from the first paint (the cart lives in localStorage, so the
+// server can't render the real content), and is at least as large as the
+// empty-state text so that text stays the page's largest contentful paint.
 function CheckoutSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-10 w-72" />
-        <Skeleton className="h-96 rounded-xl" />
-      </div>
-      <Skeleton className="hidden h-96 rounded-xl lg:block" />
-      <span className="sr-only" role="status">
-        Loading checkout…
-      </span>
+    <div
+      role="status"
+      aria-busy="true"
+      className="flex h-[282px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-10 text-center"
+    >
+      <p className="text-lg font-semibold">Loading checkout…</p>
+      <p className="max-w-sm text-muted-foreground">
+        Checking your saved books, their current prices and how many are in
+        stock. This only takes a moment.
+      </p>
     </div>
   );
 }

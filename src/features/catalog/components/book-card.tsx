@@ -16,6 +16,8 @@ interface BookCardProps {
   priority?: boolean;
   /** `sizes` hint for the cover; override when the card width differs from the home grid. */
   sizes?: string;
+  /** Heading level of the title: one below the heading of the surrounding section. */
+  headingLevel?: "h2" | "h3";
   className?: string;
 }
 
@@ -24,10 +26,11 @@ export function BookCard({
   href = bookPath(book.id),
   priority,
   sizes = "(min-width: 768px) 25vw, 50vw",
+  headingLevel: Heading = "h3",
   className,
 }: BookCardProps) {
   const title = (
-    <h3 className="line-clamp-2 min-h-10 text-base leading-5 font-semibold">
+    <Heading className="line-clamp-2 min-h-10 text-base leading-5 font-semibold">
       {href ? (
         <Link
           href={href}
@@ -38,7 +41,7 @@ export function BookCard({
       ) : (
         book.title
       )}
-    </h3>
+    </Heading>
   );
 
   return (

@@ -40,19 +40,18 @@ export function MobileFilters({
             variant="outline"
             size="lg"
             className="h-10 gap-2 px-3 lg:hidden"
-            aria-label={active > 0 ? `Filters, ${active} active` : "Filters"}
           />
         }
       >
         <SlidersHorizontal aria-hidden="true" />
         Filters
         {active > 0 && (
-          <span
-            aria-hidden="true"
-            className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.7rem] leading-none font-semibold text-primary-foreground"
-          >
-            {active}
-          </span>
+          <>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[0.7rem] leading-none font-semibold text-primary-foreground">
+              {active}
+            </span>
+            <span className="sr-only">active</span>
+          </>
         )}
       </SheetTrigger>
 

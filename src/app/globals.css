@@ -115,7 +115,9 @@
   --muted-foreground: oklch(0.48 0.02 40);
   --accent: var(--color-brand-100);
   --accent-foreground: var(--color-brand-900);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Darker than the shadcn default (4.2:1 on the tinted error panels) so error
+     text meets the 4.5:1 AA minimum. */
+  --destructive: oklch(0.505 0.213 27.518);
   --border: oklch(0.9 0.01 80);
   --input: oklch(0.88 0.012 80);
   --ring: var(--color-brand-500);
@@ -181,6 +183,40 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/*
+ * The header is sticky, so keep focused and anchor-targeted elements clear of
+ * it (WCAG 2.4.11 Focus Not Obscured). It is two rows tall on phones (menu and
+ * actions, then search) and one row from `md` up.
+ */
+html {
+  scroll-padding-top: 9rem;
+}
+
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
+/*
+ * Reduced motion (WCAG 2.3.3 / user preference): no transitions, no looping
+ * animations, no smooth scrolling. Spinners and pulses are decorative here:
+ * every one is paired with text that says what is loading.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer base {

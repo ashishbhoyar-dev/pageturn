@@ -4,32 +4,28 @@ import { RotateCw, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useCartView } from "../hooks/use-cart-view";
 import { useCartStore } from "../store/cart-store";
 import { CartLineItem } from "./cart-line-item";
 import { OrderSummary } from "./order-summary";
 
+// Sized like EmptyCart so the footer doesn't jump when the cart hydrates. The
+// text is visible from the first paint (the cart lives in localStorage, so the
+// server can't render the real content), and is at least as large as the
+// empty-state text so that text stays the page's largest contentful paint.
 function CartSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-      <div className="flex flex-col gap-4">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex gap-4 py-4">
-            <Skeleton className="aspect-[2/3] w-24 shrink-0 rounded-md" />
-            <div className="flex flex-1 flex-col gap-3">
-              <Skeleton className="h-5 w-2/3" />
-              <Skeleton className="h-4 w-1/3" />
-              <Skeleton className="h-10 w-40" />
-            </div>
-          </div>
-        ))}
-      </div>
-      <Skeleton className="h-96 rounded-xl" />
-      <span className="sr-only" role="status">
-        Loading your cart…
-      </span>
+    <div
+      role="status"
+      aria-busy="true"
+      className="flex h-[282px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-10 text-center"
+    >
+      <p className="text-lg font-semibold">Loading your cart…</p>
+      <p className="max-w-sm text-muted-foreground">
+        Checking your saved books, their current prices and how many are in
+        stock. This only takes a moment.
+      </p>
     </div>
   );
 }

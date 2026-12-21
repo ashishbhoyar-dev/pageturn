@@ -45,8 +45,11 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <ThemeToggle />
-          <AccountLinks />
-          <WishlistLink />
+          {/* On phones these live in the menu, which keeps the header short. */}
+          <div className="hidden items-center gap-1 md:flex">
+            <AccountLinks />
+            <WishlistLink />
+          </div>
           <CartDrawer />
         </div>
       </div>

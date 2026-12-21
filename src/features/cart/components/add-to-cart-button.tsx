@@ -37,6 +37,15 @@ export function AddToCartButton({ book, className }: AddToCartButtonProps) {
           ? "Your cart is full"
           : "";
 
+  // The accessible name must contain the visible text (WCAG 2.5.3), so the
+  // title follows the visible words instead of splitting them.
+  const label =
+    feedback === "added"
+      ? `Added to cart: ${book.title}`
+      : feedback === "limit" || feedback === "cart-full"
+        ? `Limit reached: ${book.title}`
+        : `Add to cart: ${book.title}`;
+
   return (
     <>
       <Button
@@ -45,7 +54,7 @@ export function AddToCartButton({ book, className }: AddToCartButtonProps) {
         className={cn("h-10 w-full", className)}
         disabled={outOfStock}
         onClick={handleClick}
-        aria-label={outOfStock ? undefined : `Add ${book.title} to cart`}
+        aria-label={outOfStock ? undefined : label}
       >
         {outOfStock ? (
           "Out of stock"

@@ -160,7 +160,11 @@ export function CatalogView() {
                 <ul className={GRID}>
                   {data.items.map((book) => (
                     <li key={book.id}>
-                      <BookCard book={book} sizes={CARD_SIZES} />
+                      <BookCard
+                        book={book}
+                        sizes={CARD_SIZES}
+                        headingLevel="h2"
+                      />
                     </li>
                   ))}
                 </ul>
