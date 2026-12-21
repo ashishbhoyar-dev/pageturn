@@ -38,7 +38,7 @@ export function MobileNav() {
           <SheetTitle className="text-xl">{siteConfig.name}</SheetTitle>
         </SheetHeader>
         <nav aria-label="Mobile" className="flex flex-col gap-1 px-2 pb-6">
-          <SheetClose render={<Link href="/" className={linkClass} />}>
+          <SheetClose render={<Link href="/catalog" className={linkClass} />}>
             All books
           </SheetClose>
           <p className="px-3 pt-4 pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">

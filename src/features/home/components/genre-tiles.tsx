@@ -88,7 +88,7 @@ export function GenreTiles() {
         {TILES.map(({ genre, label, blurb, icon: Icon }) => (
           <li key={genre}>
             <Link
-              href={`/?genre=${genre}`}
+              href={`/catalog?genre=${genre}`}
               className="group flex h-full min-h-28 flex-col justify-between gap-4 rounded-xl border bg-card p-4 text-card-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <Icon

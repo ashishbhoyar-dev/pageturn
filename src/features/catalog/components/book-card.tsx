@@ -12,10 +12,18 @@ interface BookCardProps {
   href?: string;
   /** Pass `true` for covers that render above the fold. */
   priority?: boolean;
+  /** `sizes` hint for the cover; override when the card width differs from the home grid. */
+  sizes?: string;
   className?: string;
 }
 
-export function BookCard({ book, href, priority, className }: BookCardProps) {
+export function BookCard({
+  book,
+  href,
+  priority,
+  sizes = "(min-width: 768px) 25vw, 50vw",
+  className,
+}: BookCardProps) {
   const title = (
     <h3 className="line-clamp-2 min-h-10 text-base leading-5 font-semibold">
       {href ? (
@@ -43,7 +51,7 @@ export function BookCard({ book, href, priority, className }: BookCardProps) {
           src={book.coverUrl}
           alt={`Cover of ${book.title} by ${book.author}`}
           fill
-          sizes="(min-width: 768px) 25vw, 50vw"
+          sizes={sizes}
           preload={priority}
           className="object-cover"
         />

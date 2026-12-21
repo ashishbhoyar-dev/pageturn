@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "PageTurn",
   description: "PageTurn — an online bookstore for readers.",
-  /** Where the header search form submits (`?q=`). Moves to the catalog route once it exists. */
-  searchPath: "/",
+  /** Where the header search form submits (`?q=`). */
+  searchPath: "/catalog",
 } as const;
 
 export interface NavLink {
@@ -10,20 +10,20 @@ export interface NavLink {
   href: string;
 }
 
-/** One link per catalog genre; the catalog page will read `?genre=`. */
+/** One link per catalog genre; the catalog page reads `?genre=`. */
 export const genreLinks: readonly NavLink[] = [
-  { label: "Fiction", href: "/?genre=fiction" },
-  { label: "Mystery", href: "/?genre=mystery" },
-  { label: "Science Fiction", href: "/?genre=science-fiction" },
-  { label: "Fantasy", href: "/?genre=fantasy" },
-  { label: "Romance", href: "/?genre=romance" },
-  { label: "History", href: "/?genre=history" },
-  { label: "Science", href: "/?genre=science" },
-  { label: "Biography", href: "/?genre=biography" },
+  { label: "Fiction", href: "/catalog?genre=fiction" },
+  { label: "Mystery", href: "/catalog?genre=mystery" },
+  { label: "Science Fiction", href: "/catalog?genre=science-fiction" },
+  { label: "Fantasy", href: "/catalog?genre=fantasy" },
+  { label: "Romance", href: "/catalog?genre=romance" },
+  { label: "History", href: "/catalog?genre=history" },
+  { label: "Science", href: "/catalog?genre=science" },
+  { label: "Biography", href: "/catalog?genre=biography" },
 ];
 
 /** Links shown inline in the desktop header. */
 export const primaryNav: readonly NavLink[] = [
-  { label: "All books", href: "/" },
+  { label: "All books", href: "/catalog" },
   ...genreLinks.slice(0, 4),
 ];

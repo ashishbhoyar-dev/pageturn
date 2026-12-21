@@ -12,6 +12,8 @@ export type {
 export { ApiError, fetchBook, fetchBooks } from "./api/books-client";
 export { bookKeys } from "./api/book-keys";
 export { useBook, useBooks } from "./hooks/use-books";
+export { CatalogView } from "./components/catalog-view";
+export { CatalogViewFallback } from "./components/catalog-view-fallback";
 export { BookCard } from "./components/book-card";
 export { BookCardSkeleton } from "./components/book-card-skeleton";
 export { StarRating } from "./components/star-rating";

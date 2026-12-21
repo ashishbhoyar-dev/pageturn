@@ -107,6 +107,27 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 - The cart is a client store in `features/cart/store` backed by `localStorage` (validated on load, synced across tabs). A line is capped at 10 units or the book's stock, whichever is lower.
 - Cover images are restricted to `picsum.photos/seed/pageturn-*/600/900` in `next.config.ts`. Change `images.remotePatterns` when a real image host is added.
 
+## Catalog
+
+[`/catalog`](src/app/catalog/page.tsx) lists books with search, filters, sorting and pagination (12 per page). The header search bar submits to `/catalog?q=…`.
+
+**The URL is the state.** Every control reads from and writes to the query string, so views can be bookmarked, shared and navigated with back/forward.
+
+| Param                  | Values                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `q`                    | Search text (max 100 characters)                                              |
+| `genre`, `format`      | Comma-separated lists, e.g. `genre=fantasy,mystery`                           |
+| `minPrice`, `maxPrice` | Numbers from 0 to 10000 (reversed values are swapped)                         |
+| `minRating`            | `4.5`, `4`, `3.5` or `3`                                                      |
+| `sort`                 | `title-asc` (default), `title-desc`, `price-asc`, `price-desc`, `rating-desc` |
+| `page`                 | 1-based; past the last page it redirects to the last page                     |
+
+- Parsing is lenient (`lib/catalog-params.ts`): invalid values are dropped rather than raising errors, and the canonical query omits defaults. The API still validates everything again on the server.
+- Search is debounced by 300ms (Enter commits immediately) and replaces the history entry, so typing doesn't fill the back stack. Price inputs debounce at 400ms and show an inline error; invalid input never reaches the URL. Checkbox, radio and sort changes push history. Any change except paging resets to page 1.
+- Below `lg` the filters open in a bottom sheet with an active-filter count and a "Show N books" button; from `lg` up they sit in a sticky sidebar.
+- States: skeleton while loading, an error with retry, and an empty state with "Clear search and filters". The result count is a polite live region.
+- Book detail pages are not built yet.
+
 ## Code Quality
 
 - Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).
@@ -115,8 +136,8 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 ## Roadmap
 
 - [x] Home page
-- [ ] Catalog: book list and detail pages
-- [ ] Search and filters
+- [x] Catalog: book list (detail pages still to do)
+- [x] Search and filters
 - [ ] Cart page (the header badge and add-to-cart already work)
 - [ ] Checkout and payments
 - [ ] Authentication
