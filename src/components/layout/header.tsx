@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { primaryNav } from "@/config/site";
-import { CartButton } from "./cart-button";
+import { CartDrawer } from "@/features/cart";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { SearchBar } from "./search-bar";
@@ -43,7 +43,7 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <ThemeToggle />
-          <CartButton />
+          <CartDrawer />
         </div>
       </div>
     </header>

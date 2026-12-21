@@ -1,10 +1,17 @@
-export const metadata = { title: "Cart" };
+import type { Metadata } from "next";
+import { CartPageView } from "@/features/cart";
+
+export const metadata: Metadata = {
+  title: "Your cart",
+  // A personal page: nothing for search engines to index.
+  robots: { index: false },
+};
 
 export default function CartPage() {
   return (
-    <section className="mx-auto flex w-full max-w-page flex-1 flex-col items-center justify-center gap-3 px-gutter py-section text-center">
-      <h1 className="text-headline">Your cart</h1>
-      <p className="text-muted-foreground">Your cart is empty.</p>
-    </section>
+    <div className="mx-auto w-full max-w-page px-gutter py-8 md:py-10">
+      <h1 className="mb-6 text-headline">Your cart</h1>
+      <CartPageView />
+    </div>
   );
 }

@@ -6,31 +6,26 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  addToCart,
-  MAX_LINE_QUANTITY,
-  type AddToCartResult,
-} from "../store/cart-store";
+  clampQuantity,
+  maxQuantityFor,
+  type AddResult,
+} from "../lib/cart-logic";
+import { useCartStore } from "../store/cart-store";
 
 interface AddToCartFormProps {
   book: { id: string; title: string; stock: number };
-}
-
-/** Parses typed quantity; anything unusable becomes 1, then it is clamped to `max`. */
-function clampQuantity(raw: string, max: number): number {
-  const n = Math.floor(Number(raw));
-  if (!Number.isFinite(n) || n < 1) return 1;
-  return Math.min(n, max);
 }
 
 const FEEDBACK_MS = 4000;
 
 /** Quantity selector plus add-to-cart for the detail page. */
 export function AddToCartForm({ book }: AddToCartFormProps) {
-  const max = Math.min(MAX_LINE_QUANTITY, Math.max(0, book.stock));
+  const max = maxQuantityFor(book.stock);
+  const addItem = useCartStore((s) => s.addItem);
   const inputId = useId();
   const [text, setText] = useState("1");
   const [feedback, setFeedback] = useState<{
-    result: AddToCartResult;
+    result: AddResult;
     quantity: number;
   } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -45,12 +40,12 @@ export function AddToCartForm({ book }: AddToCartFormProps) {
     );
   }
 
-  const quantity = clampQuantity(text, max);
+  const quantity = clampQuantity(Number(text), max);
   const step = (delta: number) =>
-    setText(String(clampQuantity(String(quantity + delta), max)));
+    setText(String(clampQuantity(quantity + delta, max)));
 
   function handleAdd() {
-    const result = addToCart(book, quantity);
+    const result = addItem(book, quantity);
     setFeedback({ result, quantity });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS);
@@ -61,7 +56,9 @@ export function AddToCartForm({ book }: AddToCartFormProps) {
       ? `${feedback.quantity} ${feedback.quantity === 1 ? "copy" : "copies"} of ${book.title} added to cart.`
       : feedback?.result === "limit"
         ? `You already have the maximum of ${max} in your cart.`
-        : "";
+        : feedback?.result === "cart-full"
+          ? "Your cart is full. Remove an item to add another."
+          : "";
 
   return (
     <div className="flex flex-col gap-3">

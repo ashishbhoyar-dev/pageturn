@@ -8,6 +8,8 @@ An eCommerce bookstore built with Next.js (App Router), TypeScript (strict), Tai
 - TypeScript with `strict` mode
 - Tailwind CSS v4
 - shadcn/ui
+- Zustand (cart state, persisted to `localStorage`) and TanStack Query (server data)
+- Vitest (unit tests)
 - ESLint + Prettier
 - Husky + lint-staged (pre-commit checks)
 
@@ -32,6 +34,8 @@ Open <http://localhost:3000>.
 | `npm run lint`         | Run ESLint                       |
 | `npm run lint:fix`     | Run ESLint with auto-fix         |
 | `npm run typecheck`    | Run the TypeScript compiler      |
+| `npm test`             | Run the unit tests (Vitest)      |
+| `npm run test:watch`   | Run Vitest in watch mode         |
 | `npm run format`       | Format all files with Prettier   |
 | `npm run format:check` | Check formatting without writing |
 
@@ -134,21 +138,36 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 - All 40 books are prerendered with `generateStaticParams`; unknown ids call `notFound()` and render [`not-found.tsx`](src/app/not-found.tsx) with `noindex`.
 - **SEO:** `generateMetadata` sets the title, description, canonical URL, Open Graph (`og:type=book`, ISBN, author, cover) and Twitter card. `metadataBase` comes from `siteConfig.url`; set `NEXT_PUBLIC_SITE_URL` to the real origin in production (it defaults to `http://localhost:3000`). `/sitemap.xml` lists the home page, catalog and every book.
 - **Structured data:** a schema.org `Book` JSON-LD block (author, ISBN, format, `Offer` with price and availability, `AggregateRating` and `Review`s) built by `buildBookJsonLd`. `serializeJsonLd` escapes `<` so book text can never close the script tag.
-- **Quantity:** typed values are clamped to 1 to min(10, stock). `addToCart(book, quantity)` caps the cart line the same way and reports `"limit"` when nothing more can be added.
+- **Quantity:** typed values are clamped to 1 to min(10, stock). `addItem(book, quantity)` caps the cart line the same way and reports `"limit"` when nothing more can be added.
 - **Related books:** same genre first, best rated first, topped up with the best rated overall (`getRelatedBooks`).
 - **Reviews:** there is no review backend yet, so `features/reviews` generates five deterministic mock reviews per book (seeded from the id, ratings that average to the book's rating). Replace `getReviewsForBook` when a real source exists.
+
+## Cart
+
+State lives in a [Zustand](https://zustand.docs.pmnd.rs/) store with the `persist` middleware (`features/cart/store/cart-store.ts`). The browser sees two views of it: a **drawer** (the header cart button on every page except `/cart`) and the full [`/cart`](src/app/cart/page.tsx) page.
+
+- **What is stored:** only `{ lines: [{ bookId, quantity }], promoCode, region }` under the `pageturn.cart.v1` key (format version 2). Prices, titles and stock are never stored; `useCartView` joins the lines with live book data from `/api/books/[id]`, so a stale cart can't show a stale price.
+- **Hydration:** the saved cart is read in an effect (`CartSync`, mounted in the root layout) rather than during render, so the first client render matches the server HTML. `hydrated` is false until then and the cart page shows a skeleton. `CartSync` also re-reads storage on `storage` events, which keeps tabs in sync.
+- **Untrusted storage:** everything read back is validated field by field (`parsePersistedCart`). Bad entries are dropped, quantities are clamped, unknown promo codes and regions are reset, and a corrupt or blocked `localStorage` leaves the cart empty rather than crashing. The first (v1) format, a bare array of lines, is migrated automatically.
+- **Rules** are pure functions in `lib/cart-logic.ts` (no React or storage), and money is integer cents:
+  - A line is capped at 10 units or the book's stock, and a cart holds at most 50 lines.
+  - If stock drops below the saved quantity the line is lowered and the shopper is told; out-of-stock and removed books stay visible but are left out of the total.
+  - **Shipping estimate** (flat rate per region, free over a threshold measured after discounts): United States $4.99, free from $35.00; Canada $9.99, free from $75.00; rest of world $19.99, never free. Carts with only e-books and audiobooks ship free of charge.
+  - **Promo codes** (demo, checked on the client only): `WELCOME10` is 10% off, `SAVE5` is $5.00 off orders of $25.00 or more, and `FREESHIP` removes the shipping charge. Taxes are calculated at checkout. A real checkout must recompute totals and re-validate the code on the server.
+- **Tests:** `npm test` runs Vitest. `cart-logic.test.ts` covers quantities, adding and capping, sanitising stored data, promo codes, shipping and totals. `cart-store.test.ts` runs the real store against an in-memory `Storage`: persistence, rehydration, cross-tab changes, the v1 migration, hostile storage and storage that throws.
+- Checkout itself is not built yet; the button is disabled.
 
 ## Code Quality
 
 - Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).
-- Run `npm run lint`, `npm run typecheck` and `npm run format:check` before opening a PR.
+- Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run format:check` before opening a PR.
 
 ## Roadmap
 
 - [x] Home page
 - [x] Catalog: book list and detail pages
 - [x] Search and filters
-- [ ] Cart page (the header badge and add-to-cart already work)
+- [x] Cart: drawer, cart page, promo code and shipping estimate
 - [ ] Checkout and payments
 - [ ] Authentication
 - [ ] Orders

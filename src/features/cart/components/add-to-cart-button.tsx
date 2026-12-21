@@ -4,7 +4,8 @@ import { Check, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { addToCart, type AddToCartResult } from "../store/cart-store";
+import type { AddResult } from "../lib/cart-logic";
+import { useCartStore } from "../store/cart-store";
 
 interface AddToCartButtonProps {
   book: { id: string; title: string; stock: number };
@@ -14,14 +15,15 @@ interface AddToCartButtonProps {
 const FEEDBACK_MS = 1600;
 
 export function AddToCartButton({ book, className }: AddToCartButtonProps) {
-  const [feedback, setFeedback] = useState<AddToCartResult | null>(null);
+  const [feedback, setFeedback] = useState<AddResult | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const outOfStock = book.stock <= 0;
+  const addItem = useCartStore((s) => s.addItem);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function handleClick() {
-    setFeedback(addToCart(book));
+    setFeedback(addItem(book));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS);
   }
@@ -31,7 +33,9 @@ export function AddToCartButton({ book, className }: AddToCartButtonProps) {
       ? `${book.title} added to cart`
       : feedback === "limit"
         ? "Maximum quantity reached"
-        : "";
+        : feedback === "cart-full"
+          ? "Your cart is full"
+          : "";
 
   return (
     <>
@@ -49,7 +53,7 @@ export function AddToCartButton({ book, className }: AddToCartButtonProps) {
           <>
             <Check aria-hidden="true" /> Added
           </>
-        ) : feedback === "limit" ? (
+        ) : feedback === "limit" || feedback === "cart-full" ? (
           "Limit reached"
         ) : (
           <>
