@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/features/auth";
 import {
   Sheet,
   SheetClose,
@@ -18,6 +19,13 @@ const linkClass =
 
 /** Hamburger menu for viewports below `lg`; the header nav takes over above. */
 export function MobileNav() {
+  // Signed-out links until the saved user is read, so the first client render
+  // matches the server HTML.
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const user = useAuthStore((s) => s.user);
+  const signOut = useAuthStore((s) => s.signOut);
+  const signedIn = hydrated && user !== null;
+
   return (
     <Sheet>
       <SheetTrigger
@@ -52,6 +60,45 @@ export function MobileNav() {
               {link.label}
             </SheetClose>
           ))}
+          <p className="px-3 pt-4 pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            Account
+          </p>
+          {signedIn ? (
+            <>
+              <SheetClose
+                render={<Link href="/orders" className={linkClass} />}
+              >
+                Order history
+              </SheetClose>
+              <SheetClose
+                render={
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className={`${linkClass} w-full text-left`}
+                  />
+                }
+              >
+                Sign out
+              </SheetClose>
+            </>
+          ) : (
+            <>
+              <SheetClose
+                render={<Link href="/sign-in" className={linkClass} />}
+              >
+                Sign in
+              </SheetClose>
+              <SheetClose
+                render={<Link href="/sign-up" className={linkClass} />}
+              >
+                Create account
+              </SheetClose>
+            </>
+          )}
+          <SheetClose render={<Link href="/wishlist" className={linkClass} />}>
+            Wishlist
+          </SheetClose>
         </nav>
       </SheetContent>
     </Sheet>
