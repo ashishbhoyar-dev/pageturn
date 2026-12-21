@@ -1,7 +1,9 @@
-/**
- * Number of items in the cart. Placeholder until the cart store is built;
- * the header only depends on this hook's signature.
- */
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { getCount, getServerCount, subscribe } from "../store/cart-store";
+
+/** Total number of units in the cart. 0 on the server and during hydration. */
 export function useCartCount(): number {
-  return 0;
+  return useSyncExternalStore(subscribe, getCount, getServerCount);
 }

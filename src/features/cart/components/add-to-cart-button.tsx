@@ -1,0 +1,65 @@
+"use client";
+
+import { Check, ShoppingCart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { addToCart, type AddToCartResult } from "../store/cart-store";
+
+interface AddToCartButtonProps {
+  book: { id: string; title: string; stock: number };
+  className?: string;
+}
+
+const FEEDBACK_MS = 1600;
+
+export function AddToCartButton({ book, className }: AddToCartButtonProps) {
+  const [feedback, setFeedback] = useState<AddToCartResult | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const outOfStock = book.stock <= 0;
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function handleClick() {
+    setFeedback(addToCart(book));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS);
+  }
+
+  const message =
+    feedback === "added"
+      ? `${book.title} added to cart`
+      : feedback === "limit"
+        ? "Maximum quantity reached"
+        : "";
+
+  return (
+    <>
+      <Button
+        type="button"
+        size="lg"
+        className={cn("h-10 w-full", className)}
+        disabled={outOfStock}
+        onClick={handleClick}
+        aria-label={outOfStock ? undefined : `Add ${book.title} to cart`}
+      >
+        {outOfStock ? (
+          "Out of stock"
+        ) : feedback === "added" ? (
+          <>
+            <Check aria-hidden="true" /> Added
+          </>
+        ) : feedback === "limit" ? (
+          "Limit reached"
+        ) : (
+          <>
+            <ShoppingCart aria-hidden="true" /> Add to cart
+          </>
+        )}
+      </Button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {message}
+      </span>
+    </>
+  );
+}

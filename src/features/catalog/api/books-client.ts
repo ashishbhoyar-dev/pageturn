@@ -25,6 +25,7 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 export function toSearchParams(params: BookListParams): URLSearchParams {
   const sp = new URLSearchParams();
   if (params.q) sp.set("q", params.q);
+  if (params.collection) sp.set("collection", params.collection);
   if (params.genre?.length) sp.set("genre", params.genre.join(","));
   if (params.format?.length) sp.set("format", params.format.join(","));
   if (params.minPrice !== undefined)

@@ -1,4 +1,5 @@
 import { books } from "../data/books";
+import { collectionIds } from "../data/collections";
 import type { Book } from "../types/book";
 import type {
   BookListQuery,
@@ -21,8 +22,12 @@ export function getBookById(id: string): Book | undefined {
 
 export function queryBooks(query: BookListQuery): BookListResponse {
   const needle = query.q?.toLowerCase();
+  const curated = query.collection
+    ? collectionIds[query.collection]
+    : undefined;
 
   const filtered = books.filter((book) => {
+    if (curated && !curated.includes(book.id)) return false;
     if (
       needle &&
       !`${book.title} ${book.author} ${book.isbn}`
@@ -50,7 +55,11 @@ export function queryBooks(query: BookListQuery): BookListResponse {
     return true;
   });
 
-  const sorted = [...filtered].sort(comparators[query.sort]);
+  const sorted = [...filtered].sort(
+    curated && !query.sort
+      ? (a, b) => curated.indexOf(a.id) - curated.indexOf(b.id)
+      : comparators[query.sort ?? "title-asc"],
+  );
 
   const total = sorted.length;
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));

@@ -97,6 +97,16 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 | `md`     | One row: menu, logo, search, actions                                        |
 | `lg`+    | Inline genre links replace the hamburger; the menu opens a Sheet below `lg` |
 
+## Home Page
+
+[`src/app/page.tsx`](src/app/page.tsx) composes the `home` feature: a hero, three book sections (featured, new arrivals, bestsellers) and genre tiles.
+
+- Sections fetch `GET /api/books?collection=<name>` through `useBooks`. Each has its own skeleton, error (with retry) and empty state, so one failure doesn't take down the page.
+- `BookCard` (`features/catalog`) shows a `next/image` cover, star rating, price, format and an add-to-cart button. `BookCardSkeleton` matches its dimensions so loading doesn't shift the layout.
+- Collections are curated id lists in `features/catalog/data/collections.ts`; the `Book` model has no featured/new/bestseller flags. A collection keeps its curated order unless `sort` is passed.
+- The cart is a client store in `features/cart/store` backed by `localStorage` (validated on load, synced across tabs). A line is capped at 10 units or the book's stock, whichever is lower.
+- Cover images are restricted to `picsum.photos/seed/pageturn-*/600/900` in `next.config.ts`. Change `images.remotePatterns` when a real image host is added.
+
 ## Code Quality
 
 - Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).
@@ -104,9 +114,10 @@ Mobile-first; tested at 360, 768, 1024 and 1440px.
 
 ## Roadmap
 
+- [x] Home page
 - [ ] Catalog: book list and detail pages
 - [ ] Search and filters
-- [ ] Cart
+- [ ] Cart page (the header badge and add-to-cart already work)
 - [ ] Checkout and payments
 - [ ] Authentication
 - [ ] Orders

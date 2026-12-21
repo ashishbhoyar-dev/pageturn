@@ -12,6 +12,11 @@ export const BOOK_SORTS = [
 
 export type BookSort = (typeof BOOK_SORTS)[number];
 
+/** Curated, editorially ordered groups (see `data/collections.ts`). */
+export const COLLECTIONS = ["featured", "new-arrivals", "bestsellers"] as const;
+
+export type Collection = (typeof COLLECTIONS)[number];
+
 export const DEFAULT_PAGE_SIZE = 12;
 export const MAX_PAGE_SIZE = 50;
 
@@ -19,6 +24,7 @@ export const MAX_PAGE_SIZE = 50;
 export const bookListQuerySchema = z
   .object({
     q: z.string().trim().max(100).optional(),
+    collection: z.enum(COLLECTIONS).optional(),
     genre: z.array(z.enum(GENRES)).optional(),
     format: z.array(z.enum(FORMATS)).optional(),
     minPrice: z.coerce.number().min(0).optional(),
@@ -28,7 +34,9 @@ export const bookListQuerySchema = z
       .enum(["true", "false"])
       .transform((v) => v === "true")
       .optional(),
-    sort: z.enum(BOOK_SORTS).default("title-asc"),
+    // No default here: a collection keeps its curated order unless a sort is
+    // requested; everything else falls back to "title-asc" in the repository.
+    sort: z.enum(BOOK_SORTS).optional(),
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce
       .number()
@@ -51,6 +59,7 @@ export type BookListQuery = z.infer<typeof bookListQuerySchema>;
 /** Query accepted by the client; every field is optional. */
 export interface BookListParams {
   q?: string;
+  collection?: Collection;
   genre?: Genre[];
   format?: BookFormat[];
   minPrice?: number;

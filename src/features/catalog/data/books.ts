@@ -416,7 +416,7 @@ export const books: readonly Book[] = Object.entries(ROWS)
       format,
       description,
       isbn: isbn13(`978${String(1000000 + n * 7919).padStart(9, "0")}`),
-      coverUrl: `https://picsum.photos/seed/pageturn-${n}/300/450`,
+      coverUrl: `https://picsum.photos/seed/pageturn-${n}/600/900`,
       stock,
     };
   });
