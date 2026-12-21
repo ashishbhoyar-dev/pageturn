@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PageTurn
+
+An eCommerce bookstore built with Next.js (App Router), TypeScript (strict), Tailwind CSS v4 and shadcn/ui.
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) (App Router) + React
+- TypeScript with `strict` mode
+- Tailwind CSS v4
+- shadcn/ui
+- ESLint + Prettier
+- Husky + lint-staged (pre-commit checks)
 
 ## Getting Started
 
-First, run the development server:
+Prerequisites: Node.js 20.9+ and npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script                 | Description                      |
+| ---------------------- | -------------------------------- |
+| `npm run dev`          | Start the dev server             |
+| `npm run build`        | Create a production build        |
+| `npm run start`        | Serve the production build       |
+| `npm run lint`         | Run ESLint                       |
+| `npm run lint:fix`     | Run ESLint with auto-fix         |
+| `npm run typecheck`    | Run the TypeScript compiler      |
+| `npm run format`       | Format all files with Prettier   |
+| `npm run format:check` | Check formatting without writing |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+├── app/            # Routes, layouts, and pages (App Router) — thin, composes features
+├── components/
+│   ├── ui/         # shadcn/ui primitives
+│   └── layout/     # Shared layout pieces (header, footer, ...)
+├── config/         # Site-wide constants and configuration
+├── features/       # Feature modules (one folder per domain)
+│   ├── catalog/    # Browse books, categories, book detail
+│   ├── search/     # Search and filtering
+│   ├── cart/       # Shopping cart
+│   ├── checkout/   # Checkout and payment
+│   ├── orders/     # Order history and tracking
+│   ├── auth/       # Sign in / sign up / session
+│   └── reviews/    # Ratings and reviews
+├── hooks/          # Shared hooks
+├── lib/            # Shared utilities (e.g. `cn`)
+└── types/          # Shared types
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Each feature module has the same layout:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+features/<name>/
+├── api/            # Data fetching, server actions
+├── components/     # Feature-specific UI
+├── hooks/          # Feature-specific hooks
+├── types/          # Feature-specific types
+└── index.ts        # Public API of the feature
+```
 
-## Deploy on Vercel
+### Conventions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Import a feature only through its `index.ts` (e.g. `@/features/cart`), not its internals.
+- Features should not import from each other's internals; shared code goes in `components/`, `hooks/`, `lib/` or `types/`.
+- Files in `app/` stay thin and compose feature components.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Code Quality
+
+- Husky runs `lint-staged` on every commit (ESLint + Prettier on staged files).
+- Run `npm run lint`, `npm run typecheck` and `npm run format:check` before opening a PR.
+
+## Roadmap
+
+- [ ] Catalog: book list and detail pages
+- [ ] Search and filters
+- [ ] Cart
+- [ ] Checkout and payments
+- [ ] Authentication
+- [ ] Orders
+- [ ] Reviews
+
+## License
+
+TBD
